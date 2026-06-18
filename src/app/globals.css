@@ -1,26 +1,355 @@
-@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --slop-black: #0A0A0A;
+  --slop-red: #FF0033;
+  --slop-cyan: #00F0FF;
+  --slop-white: #E8E8E8;
+  --slop-gray: #1A1A1A;
+  --slop-dark-gray: #111111;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--slop-black);
+  color: var(--slop-white);
+  font-family: 'Space Grotesk', sans-serif;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ━━ SCANLINE OVERLAY ━━ */
+.scanlines::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.03) 2px,
+    rgba(0, 0, 0, 0.03) 4px
+  );
+}
+
+/* ━━ NOISE TEXTURE ━━ */
+.noise::after {
+  content: '';
+  position: fixed;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: noise-shift 0.5s steps(10) infinite;
+}
+
+@keyframes noise-shift {
+  0% { transform: translate(0, 0); }
+  10% { transform: translate(-5%, -5%); }
+  20% { transform: translate(3%, 7%); }
+  30% { transform: translate(-7%, 3%); }
+  40% { transform: translate(5%, -3%); }
+  50% { transform: translate(-3%, 5%); }
+  60% { transform: translate(7%, -7%); }
+  70% { transform: translate(-5%, 3%); }
+  80% { transform: translate(3%, -5%); }
+  90% { transform: translate(-7%, 7%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ━━ GLITCH EFFECT ━━ */
+.glitch {
+  position: relative;
+  display: inline-block;
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.glitch::before {
+  color: var(--slop-red);
+  animation: glitch-1 2s infinite linear alternate-reverse;
+  clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+  transform: translate(-2px, -1px);
+}
+
+.glitch::after {
+  color: var(--slop-cyan);
+  animation: glitch-2 3s infinite linear alternate-reverse;
+  clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
+  transform: translate(2px, 1px);
+}
+
+@keyframes glitch-1 {
+  0%, 100% { transform: translate(0); }
+  20% { transform: translate(-3px, 1px); }
+  40% { transform: translate(2px, -1px); }
+  60% { transform: translate(-1px, 2px); }
+  80% { transform: translate(3px, -2px); }
+}
+
+@keyframes glitch-2 {
+  0%, 100% { transform: translate(0); }
+  20% { transform: translate(3px, -1px); }
+  40% { transform: translate(-2px, 1px); }
+  60% { transform: translate(1px, -2px); }
+  80% { transform: translate(-3px, 2px); }
+}
+
+/* ━━ GLITCH TEXT ON HOVER ━━ */
+.glitch-hover {
+  position: relative;
+  display: inline-block;
+}
+
+.glitch-hover:hover::before,
+.glitch-hover:hover::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.glitch-hover:hover::before {
+  color: var(--slop-red);
+  animation: glitch-1 0.3s infinite linear alternate-reverse;
+  clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+}
+
+.glitch-hover:hover::after {
+  color: var(--slop-cyan);
+  animation: glitch-2 0.4s infinite linear alternate-reverse;
+  clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
+}
+
+/* ━━ REJECTED STAMP ━━ */
+.stamp-rejected {
+  position: relative;
+}
+
+.stamp-rejected::after {
+  content: 'REJECTED';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-15deg);
+  font-family: 'Space Mono', monospace;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--slop-red);
+  border: 4px solid var(--slop-red);
+  padding: 0.25em 0.6em;
+  letter-spacing: 0.15em;
+  opacity: 0.85;
+  pointer-events: none;
+  text-shadow: 0 0 10px rgba(255, 0, 51, 0.5);
+  white-space: nowrap;
+}
+
+/* ━━ PROGRESS BAR GLITCH ━━ */
+.progress-glitch {
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-glitch::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 30%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: progress-sweep 2s ease-in-out infinite;
+}
+
+@keyframes progress-sweep {
+  0% { left: -30%; }
+  100% { left: 100%; }
+}
+
+/* ━━ CYBER BUTTON ━━ */
+.cyber-btn {
+  position: relative;
+  display: inline-block;
+  padding: 1rem 2.5rem;
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 2px solid;
+  background: transparent;
+  transition: all 0.2s ease;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+
+.cyber-btn-red {
+  border-color: var(--slop-red);
+  color: var(--slop-red);
+}
+
+.cyber-btn-red:hover {
+  background: var(--slop-red);
+  color: var(--slop-black);
+  box-shadow: 0 0 30px rgba(255, 0, 51, 0.4);
+}
+
+.cyber-btn-cyan {
+  border-color: var(--slop-cyan);
+  color: var(--slop-cyan);
+}
+
+.cyber-btn-cyan:hover {
+  background: var(--slop-cyan);
+  color: var(--slop-black);
+  box-shadow: 0 0 30px rgba(0, 240, 255, 0.4);
+}
+
+/* ━━ X CROSS-OUT ━━ */
+.crossed-x {
+  position: relative;
+  display: inline-block;
+}
+
+.crossed-x::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-45deg);
+  width: 140%;
+  height: 4px;
+  background: var(--slop-red);
+  box-shadow: 0 0 8px rgba(255, 0, 51, 0.6);
+}
+
+/* ━━ HUMAN BADGE ━━ */
+.human-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 1rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  border: 1px solid var(--slop-cyan);
+  color: var(--slop-cyan);
+  background: rgba(0, 240, 255, 0.05);
+}
+
+/* ━━ SECTION LABEL ━━ */
+.section-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 400;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--slop-red);
+}
+
+/* ━━ CUSTOM SCROLLBAR ━━ */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--slop-black);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--slop-red);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--slop-cyan);
+}
+
+/* ━━ SELECTION ━━ */
+::selection {
+  background: var(--slop-red);
+  color: var(--slop-black);
+}
+
+/* ━━ TICKER TAPE ━━ */
+@keyframes ticker {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.ticker-tape {
+  animation: ticker 30s linear infinite;
+}
+
+/* ━━ FLOAT ANIMATION ━━ */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+.float-anim {
+  animation: float 4s ease-in-out infinite;
+}
+
+/* ━━ PULSE RED ━━ */
+@keyframes pulse-red {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.pulse-red {
+  animation: pulse-red 2s ease-in-out infinite;
+}
+
+/* ━━ STAGGER CHILDREN ━━ */
+.stagger-children > * {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+/* ━━ RESPONSIVE TYPOGRAPHY ━━ */
+@media (max-width: 768px) {
+  .stamp-rejected::after {
+    font-size: 1.2rem;
+    border-width: 3px;
+  }
+  
+  .cyber-btn {
+    padding: 0.75rem 1.5rem;
+    font-size: 0.75rem;
+  }
 }
