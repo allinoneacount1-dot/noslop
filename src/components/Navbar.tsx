@@ -23,7 +23,16 @@ export default function Navbar() {
     >
       <div className="max-w-[1400px] mx-auto px-6 py-4 flex items-center justify-between">
         {/* Logo */}
-        <a href="#" className="flex items-center gap-2 group">
+        <a
+          href="#"
+          className="flex items-center gap-2 group"
+          onClick={(e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            const fn = (window as unknown as Record<string, unknown>).__slopLogoClick;
+            if (typeof fn === 'function') fn();
+          }}
+        >
           <div className="w-8 h-8 border-2 border-[#FF0033] flex items-center justify-center rotate-45 group-hover:rotate-0 transition-transform duration-300">
             <span className="text-[#FF0033] font-bold text-sm -rotate-45 group-hover:rotate-0 transition-transform duration-300 font-mono">
               N

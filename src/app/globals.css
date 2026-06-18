@@ -26,7 +26,13 @@ body {
   color: var(--slop-white);
   font-family: 'Space Grotesk', sans-serif;
   overflow-x: hidden;
-  cursor: default;
+  cursor: none;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  body {
+    cursor: default;
+  }
 }
 
 /* ━━ SCANLINE OVERLAY ━━ */
